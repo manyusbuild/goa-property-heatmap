@@ -61,7 +61,7 @@ h1{font:600 22px/1.1 var(--display);margin:0;letter-spacing:-.01em}
 body.open #side{display:flex}
 body.open .top{right:400px}body.open .leaflet-top.leaflet-right{margin-right:386px}
 .sh{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
-.sh h2{font:600 18px/1.2 var(--display);margin:0}.sh .m{color:var(--ink2);font-size:12.5px;margin-top:3px;line-height:1.4}
+.sh h2{font:600 24px/1.15 var(--display);margin:0}.sh .m{color:var(--ink2);font-size:12.5px;margin-top:3px;line-height:1.4}
 #x{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;width:30px;height:30px;font:500 16px var(--body);cursor:pointer;flex:none}
 #sb{overflow:auto;padding:12px 16px 18px;display:flex;flex-direction:column;gap:12px}
 .mix{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--chip)}
@@ -77,34 +77,55 @@ body.open .top{right:400px}body.open .leaflet-top.leaflet-right{margin-right:386
 .card button.t{align-self:flex-start;border:0;background:none;color:var(--accent);font:500 12px var(--body);cursor:pointer;padding:0}
 .card .tx{font-size:12px;color:var(--ink2);line-height:1.45;background:var(--chip);border-radius:8px;padding:8px 9px;white-space:pre-wrap;word-break:break-word}
 .empty{color:var(--ink2);font-size:13px;line-height:1.5}
+.typebox{background:var(--chip);border-radius:12px;padding:3px}
+.typebox .seg{background:transparent;padding:0}
+#bhkWrap{padding:7px 4px 4px;border-top:1px solid var(--line);margin-top:3px}
+#bhkWrap .chips{gap:4px}#bhkWrap .chips button{padding:5px 10px;font-size:12px}
+.seg.sm button{padding:6px 6px;font-size:12.5px}
+.layers{display:flex;flex-direction:column;gap:8px}
+#hov{position:absolute;z-index:900;pointer-events:none;display:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:600 12.5px var(--body);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#hov span{font-weight:400;color:var(--ink2)}
+.sh .eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:2px}
+.sh h2 .u{font:400 13px var(--body);color:var(--ink2)}
+.aglbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:6px 0 6px}
 @media (max-width:700px){#ctl{width:auto;right:14px;max-height:48%}#legend{left:14px;right:14px;width:auto}#side{left:14px;top:auto;height:55%;width:auto}body.open #ctl{display:none}body.open .top{right:14px;top:14px;bottom:auto}.top{top:auto;bottom:100px;right:14px}}
 </style>
 </head>
 <body>
 <div id="map" role="application" aria-label="Map of Goa showing median asking prices by village"></div>
+<div id="hov" aria-hidden="true"></div>
 
 <section id="ctl" class="panel" aria-label="Filters">
   <div>
     <h1>Goa asking prices</h1>
     <div class="sub">Median asking price by village, from a broker WhatsApp group. Brighter and redder means pricier.</div>
   </div>
-  <div class="seg" id="typeSeg" role="group" aria-label="Property type">
-    <button type="button" data-t="0" aria-pressed="true">Plots</button>
-    <button type="button" data-t="1" aria-pressed="false">Apartments</button>
-    <button type="button" data-t="2" aria-pressed="false">Villas</button>
+  <div class="typebox">
+    <div class="seg" id="typeSeg" role="group" aria-label="Property type">
+      <button type="button" data-t="0" aria-pressed="true">Plots</button>
+      <button type="button" data-t="1" aria-pressed="false">Apartments</button>
+      <button type="button" data-t="2" aria-pressed="false">Villas</button>
+    </div>
+    <div id="bhkWrap" hidden><div class="chips" id="bhk" role="group" aria-label="Bedrooms"></div></div>
   </div>
-  <div id="bhkWrap" hidden>
-    <div class="lbl">Bedrooms</div>
-    <div class="chips" id="bhk" role="group" aria-label="Bedrooms"></div>
+  <div>
+    <div class="lbl">Listings</div>
+    <div class="seg sm" id="perSeg" role="group" aria-label="Time period">
+      <button type="button" data-p="0" aria-pressed="true">All time</button>
+      <button type="button" data-p="1" aria-pressed="false">Last 90 days</button>
+    </div>
   </div>
-  <div class="hint" id="rateHint"></div>
-  <label class="chk" for="recent"><input type="checkbox" id="recent"><span>Recent only <span class="hint" id="recentHint"></span></span></label>
-  <label class="chk" for="tiles"><input type="checkbox" id="tiles" checked><span>Street map <span class="hint" id="tileHint"></span></span></label>
-  <label class="chk" for="dots"><input type="checkbox" id="dots" checked><span>Show village points</span></label>
+  <div>
+    <div class="lbl">Layers</div>
+    <div class="layers">
+      <label class="chk" for="tiles"><input type="checkbox" id="tiles" checked><span>Street map <span class="hint" id="tileHint"></span></span></label>
+      <label class="chk" for="dots"><input type="checkbox" id="dots" checked><span>Village points</span></label>
+    </div>
+  </div>
   <div class="stat" id="stat"></div>
 </section>
 
-<aside id="side" class="panel" aria-label="Properties behind the colour"><div class="sh"><div><h2 id="sT"></h2><div class="m" id="sM"></div></div><button type="button" id="x" aria-label="Close panel">&times;</button></div><div id="sb"></div><div id="note">Asking prices from a broker group, <span id="span"></span>, not sale prices or valuations. Colours blend nearby village medians by distance. Some village positions are approximate.</div></aside>
+<aside id="side" class="panel" aria-label="Properties behind the colour"><div class="sh"><div><div class="eyebrow" id="sE"></div><h2 id="sT"></h2><div class="m" id="sM"></div></div><button type="button" id="x" aria-label="Close panel">&times;</button></div><div id="sb"></div><div id="note">Asking prices from a broker group, <span id="span"></span>, not sale prices or valuations. Colours blend nearby village medians by distance. Orchard and paddy plots are left out of the plot heat map. Some village positions are approximate.</div></aside>
 
 <div class="top"><button type="button" id="theme" aria-label="Switch between dark and light map">Light map</button></div>
 
@@ -135,20 +156,21 @@ function metricOf(r){ return r[3]; }
 function bhkOK(r){ if(S.t===0||S.bhk==null) return true; var b=r[2]; if(b==null) return false;
   if(S.t===1) return S.bhk===3?b>=3:b===S.bhk; return S.bhk===5?b>=5:(S.bhk===3?(b===2||b===3):b===S.bhk);}
 var cutoff=null;
+function isAg(r){return r[1]===0&&/orchard|paddy/i.test(r[10]||'')}
 function compute(){
-  var by={},tot=0,all=0;
-  D.rows.forEach(function(r){ if(r[1]!==S.t) return; if(S.recent && r[5]<cutoff) return; if(!bhkOK(r)) return; all++; var m=metricOf(r); if(m==null) return;
+  var by={},tot=0,all=0,ag=0;
+  D.rows.forEach(function(r){ if(r[1]!==S.t) return; if(S.recent && r[5]<cutoff) return; if(!bhkOK(r)) return; if(isAg(r)){ag++;return} all++; var m=metricOf(r); if(m==null) return;
     (by[r[0]]=by[r[0]]||[]).push(m); tot++; });
   cur=Object.keys(by).map(function(i){var a=by[i];return {i:+i,v:median(a),n:a.length,min:Math.min.apply(null,a),max:Math.max.apply(null,a)}});
   var vals=cur.map(function(c){return c.v}).sort(function(a,b){return a-b});
   var lo=1,hi=2; if(vals.length){ lo=vals[Math.floor((vals.length-1)*.05)]; hi=vals[Math.ceil((vals.length-1)*.95)]; if(hi/lo<1.6){hi=vals[vals.length-1];lo=vals[0]} if(hi/lo<1.3){lo=lo/1.2;hi=hi*1.2} }
-  S.lo=lo;S.hi=hi;S.total=tot;S.all=all;
+  S.lo=lo;S.hi=hi;S.total=tot;S.all=all;S.ag=ag;
 }
 function tOf(v){return (Math.log(v)-Math.log(S.lo))/(Math.log(S.hi)-Math.log(S.lo))}
 function conf(n){return n>=3?1:(n===2?.6:.35)}
 function updateUI(){
   var low=cur.filter(function(c){return c.n<3}).length;
-  document.getElementById('stat').innerHTML=S.total?('<b>'+S.total+'</b> listings in <b>'+cur.length+'</b> villages'+(low?' &middot; '+low+' low confidence':'')+(S.t&&S.all>S.total?'<br>'+(S.all-S.total)+' more match the filters but give no area or rate, so they are left out.':'')):'No listings with a usable rate match these filters.';
+  document.getElementById('stat').innerHTML=S.total?('<b>'+S.total+'</b> listings in <b>'+cur.length+'</b> villages'+(low?' &middot; '+low+' low confidence':'')+(S.t&&S.all>S.total?'<br>'+(S.all-S.total)+' more match the filters but give no area or rate, so they are left out.':'')+(S.t===0&&S.ag?'<br>'+S.ag+' orchard or paddy plot'+(S.ag>1?'s are':' is')+' left out of the heat map and listed when you click.':'')):'No listings with a usable rate match these filters.';
   document.getElementById('cap').textContent='Median asking rate per sq m'+(S.t===0?' (plot area)':' (built-up area)')+', log scale';
   var stops=[];for(var k=0;k<=10;k++){var c=ramp(k/10);stops.push('rgb('+c.map(Math.round).join(',')+') '+(k*10)+'%')}
   document.getElementById('bar').style.background='linear-gradient(90deg,'+stops.join(',')+')';
@@ -223,12 +245,14 @@ function influenceAt(px,py){
   items.forEach(function(i){i.share=i.w/sw});items.sort(function(a,b){return b.share-a.share});
   return {items:items,cover:1-prod};
 }
-function listingsFor(vi){return D.rows.filter(function(r){return r[0]===vi&&r[1]===S.t&&(!S.recent||r[5]>=cutoff)&&bhkOK(r)&&r[3]!=null}).sort(function(a,b){return a[5]<b[5]?1:-1})}
+function listingsFor(vi,ag){return D.rows.filter(function(r){return r[0]===vi&&r[1]===S.t&&(!S.recent||r[5]>=cutoff)&&bhkOK(r)&&r[3]!=null&&(!!ag===isAg(r))}).sort(function(a,b){return a[5]<b[5]?1:-1})}
+function agBlock(vi){if(S.t!==0)return '';var a=listingsFor(vi,true);if(!a.length)return '';return '<div class="aglbl">Orchard / paddy plots, not in the heat map</div>'+a.map(card).join('')}
+function estAt(inf){var t=0,w=0;inf.items.forEach(function(i){t+=i.share*Math.log(i.c.v);w+=i.share});return Math.exp(t/w)}
 var TYPE=['Plot','Apartment','Villa'];
 function card(r){
   var dt=DET&&DET[r[6]]||{},area=S.t===0?r[7]:(r[8]||r[7]);
   var tags=[];(r[10]?r[10].split(', '):[]).forEach(function(t){tags.push(t)});(r[11]?r[11].split(', '):[]).forEach(function(t){if(tags.indexOf(t)<0)tags.push(t)});
-  if(r[12])tags.push(r[12]);if(dt.fl)tags.push(dt.fl);if(dt.fu)tags.push(dt.fu+' furnished');if(dt.vw)tags.push(dt.vw+' view');
+  if(r[1]===0&&!r[10])tags.push('zone not stated');if(r[12])tags.push(r[12]);if(dt.fl)tags.push(dt.fl);if(dt.fu)tags.push(dt.fu+' furnished');if(dt.vw)tags.push(dt.vw+' view');
   var h='<div class="card"><div class="a"><span class="rt">'+fmtRate(r[3])+' <span class="d">per sq m</span></span><span class="d">'+r[5]+'</span></div>';
   h+='<div class="b">'+TYPE[r[1]]+(r[2]?' &middot; '+r[2]+' BHK':'')+(area?' &middot; '+Math.round(area).toLocaleString('en-IN')+' sq m'+(S.t&&!r[8]?' (plot)':''):'')+(r[4]!=null?' &middot; '+fmtPrice(r[4]):'')+'</div>';
   h+='<div>'+tags.map(function(t){return '<span class="tg">'+esc(t)+'</span>'}).join('')+'<span class="tg w">'+(r[9]==='s'?'rate stated in post':'rate = price \u00F7 area')+'</span></div>';
@@ -236,25 +260,34 @@ function card(r){
 }
 function openAt(cp,snapVillage){
   var inf=influenceAt(cp.x,cp.y); sel={cp:cp}; selLayer.clearLayers(); selLayer.addTo(map);
-  var title,sub,body='',ll=map.containerPointToLatLng(cp);
+  var title,sub,eb='',body='',ll=map.containerPointToLatLng(cp),UN=' <span class="u">per sq m</span>';
   if(!inf.items.length||inf.cover<0.12){
-    title='No data near here';sub='Nothing within about 3 km matches the current filters.';body='<div class="empty">Pick a coloured area, or change the filters.</div>';
+    eb='No data';title='No data near here';sub='Nothing within about 3 km matches the current filters.';body='<div class="empty">Pick a coloured area, or change the filters.</div>';
   } else {
     var top=inf.items.filter(function(i){return i.share>=0.05}).slice(0,5); var tsum=top.reduce(function(a,i){return a+i.share},0);
     var single=top.length&&top[0].share>0.9;
-    title=single?D.villages[top[0].c.i].n:'Colour at this spot';
-    sub=single?(fmtRate(top[0].c.v)+' median per sq m &middot; '+top[0].c.n+' listing'+(top[0].c.n>1?'s':'')+(top[0].c.n<3?' (low confidence)':'')):'A blend of '+top.length+' nearby villages. Nearer villages count for more.';
+    eb=single?esc(D.villages[top[0].c.i].n):'This spot';
+    title=single?fmtRate(top[0].c.v)+UN:'&asymp; '+fmtRate(estAt(inf))+UN;
+    sub=single?('Median of '+top[0].c.n+' listing'+(top[0].c.n>1?'s':'')+(top[0].c.n<3?' (low confidence)':'')):'Estimated from '+top.length+' nearby villages. Nearer villages count for more.';
     if(!single){body+='<div class="mix">'+top.map(function(i,k){return '<i style="width:'+(100*i.share/tsum)+'%;background:'+PAL[k]+'"></i>'}).join('')+'</div>'}
     top.forEach(function(i,k){var v=D.villages[i.c.i],ls=listingsFor(i.c.i);
       body+=(single?'':'<button type="button" class="vh" data-k="'+k+'" aria-expanded="'+(k===0)+'"><span class="sw" style="background:'+PAL[k]+'"></span><span>'+esc(v.n)+'</span><span class="r">'+Math.round(i.share*100)+'% &middot; '+fmtRate(i.c.v)+' &middot; '+i.c.n+'</span></button>')+
-        '<div class="vl2" data-k="'+k+'"'+(k===0?'':' hidden')+'>'+(v.approx?'<div class="d" style="margin-bottom:6px">Village position is approximate.</div>':'')+ls.map(card).join('')+'</div>';
+        '<div class="vl2" data-k="'+k+'"'+(k===0?'':' hidden')+'>'+(v.approx?'<div class="d" style="margin-bottom:6px">Village position is approximate.</div>':'')+ls.map(card).join('')+agBlock(i.c.i)+'</div>';
       var line=L.polyline([ll,[v.lat,v.lon]],{color:PAL[k],weight:1+4*i.share,opacity:.8,interactive:false});selLayer.addLayer(line);
-      selLayer.addLayer(L.circleMarker([v.lat,v.lon],{radius:7,color:PAL[k],weight:2,fillOpacity:0,interactive:false}));});
+      outline(i.c.i,PAL[k]);});
     if(!single)selLayer.addLayer(L.circleMarker(ll,{radius:5,color:'#fff',weight:2,fillColor:'#000',fillOpacity:.6,interactive:false}));
   }
-  document.getElementById('sT').textContent=title;document.getElementById('sM').innerHTML=sub;document.getElementById('sb').innerHTML=body;document.body.classList.add('open');
+  document.getElementById('sE').innerHTML=eb;document.getElementById('sT').innerHTML=title;document.getElementById('sM').innerHTML=sub;document.getElementById('sb').innerHTML=body;document.body.classList.add('open');
   map.invalidateSize();
 }
+var VP=null;
+function pip(x,y,pl){var c=false;for(var i=0,j=pl.length-1;i<pl.length;j=i++){var xi=pl[i][0],yi=pl[i][1],xj=pl[j][0],yj=pl[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function polyOf(vi){if(!VP)VP={};if(vi in VP)return VP[vi];var v=D.villages[vi],f=-1;for(var k=0;k<D.polys.length;k++){if(pip(v.lon,v.lat,D.polys[k])){f=k;break}}return VP[vi]=f}
+function outline(vi,col){var k=polyOf(vi),v=D.villages[vi];
+  if(k<0){selLayer.addLayer(L.circleMarker([v.lat,v.lon],{radius:9,color:col,weight:2,dashArray:'3 3',fillOpacity:0,interactive:false}));return}
+  var ll=D.polys[k].map(function(c){return [c[1],c[0]]});
+  selLayer.addLayer(L.polygon(ll,{color:col,weight:9,opacity:.22,fill:false,interactive:false,noClip:true}));
+  selLayer.addLayer(L.polygon(ll,{color:col,weight:2.2,opacity:1,dashArray:'7 5',lineCap:'round',fillColor:col,fillOpacity:.06,interactive:false,noClip:true}));}
 function closeSide(){document.body.classList.remove('open');selLayer.clearLayers();sel=null;map.invalidateSize()}
 var raf=0;function schedule(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;drawHeat()})}
 function refresh(){compute();updateUI();buildDots();drawHeat();if(sel&&D)openAt(sel.cp)}
@@ -279,7 +312,6 @@ function seg(id,attr,fn){var box=document.getElementById(id);box.addEventListene
 Promise.resolve(window.__DATA__).then(function(data){
   D=data;
   var mx=new Date(D.asof+'T00:00:00');mx.setDate(mx.getDate()-90);cutoff=mx.toISOString().slice(0,10);
-  document.getElementById('recentHint').textContent='(last 90 days)';
   var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mf=function(x){return MN[+x.slice(5,7)-1]+' '+x.slice(0,4)};document.getElementById('span').textContent=mf(D.first)+' to '+mf(D.asof);
   map=L.map('map',{zoomControl:false,zoomSnap:.25,minZoom:8,maxZoom:17,zoomAnimation:false,markerZoomAnimation:false,attributionControl:true,preferCanvas:true});
   map.attributionControl.setPrefix(false);
@@ -299,13 +331,18 @@ Promise.resolve(window.__DATA__).then(function(data){
   map.on('move zoom resize',schedule);map.on('zoomend',buildDots);
   map.on('click',function(e){var cp=e.containerPoint,best=null,bd=14;cur.forEach(function(c){var v=D.villages[c.i],p=map.latLngToContainerPoint([v.lat,v.lon]),d=Math.hypot(p.x-cp.x,p.y-cp.y);if(d<bd){bd=d;best=p}});openAt(best||cp)});
   document.getElementById('x').onclick=closeSide;
+  var hov=document.getElementById('hov'),hraf=0,hp=null;
+  map.on('mousemove',function(e){hp=e.containerPoint;if(hraf)return;hraf=requestAnimationFrame(function(){hraf=0;if(!hp)return;var inf=influenceAt(hp.x,hp.y);
+    if(!inf.items.length||inf.cover<0.12){hov.style.display='none';return}
+    hov.innerHTML='&asymp; '+fmtRate(estAt(inf))+' <span>per sq m</span>';hov.style.display='block';hov.style.left=(hp.x+16)+'px';hov.style.top=(hp.y+14)+'px'})});
+  map.on('mouseout movestart',function(){hp=null;hov.style.display='none'});
   document.getElementById('sb').addEventListener('click',function(e){
     var h=e.target.closest('.vh');if(h){var k=h.getAttribute('data-k'),box=document.querySelector('.vl2[data-k="'+k+'"]'),open=box.hidden;box.hidden=!open;h.setAttribute('aria-expanded',open);return}
   });
   Promise.resolve(window.__DET__).then(function(x){DET=x}).catch(function(){});
   seg('typeSeg','data-t',function(v){S.t=+v;setupBhk();refresh()});
   document.getElementById('tiles').onchange=function(e){S.tiles=e.target.checked;if(S.tiles)tileLayer.addTo(map);else map.removeLayer(tileLayer);applyTheme();drawHeat()};
-  document.getElementById('recent').onchange=function(e){S.recent=e.target.checked;refresh()};
+  seg('perSeg','data-p',function(v){S.recent=v==='1';refresh()});
   document.getElementById('dots').onchange=function(e){S.dots=e.target.checked;buildDots()};
   document.getElementById('theme').onclick=function(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();buildDots();drawHeat()};
 }).catch(function(e){document.getElementById('stat').textContent='Could not load map data.'});
