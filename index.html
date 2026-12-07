@@ -257,10 +257,12 @@ function card(r){
 function openAt(cp,snapVillage){
   var inf=influenceAt(cp.x,cp.y); sel={cp:cp}; selLayer.clearLayers(); selLayer.addTo(map);
   var title,sub,eb='',body='',ll=map.containerPointToLatLng(cp),UN=' <span class="u">per sq m</span>';
-  if(!inf.items.length||inf.cover<0.12){
+  var vin=villageAtCp(cp);
+  if(!vin&&(!inf.items.length||inf.cover<0.12)){
     eb='No data';title='No data near here';sub='Nothing within about 3 km matches the current filters.';body='<div class="empty">Pick a coloured area, or change the filters.</div>';
   } else {
     var top=inf.items.filter(function(i){return i.share>=0.05}).slice(0,5); var tsum=top.reduce(function(a,i){return a+i.share},0);
+    if(vin){top=[{c:vin,share:1}];tsum=1}
     var single=top.length&&top[0].share>0.9;
     eb=single?esc(D.villages[top[0].c.i].n):'This spot';
     title=single?fmtRate(top[0].c.v)+UN:'&asymp; '+fmtRate(estAt(inf))+UN;
@@ -269,8 +271,7 @@ function openAt(cp,snapVillage){
     top.forEach(function(i,k){var v=D.villages[i.c.i],ls=listingsFor(i.c.i);
       body+=(single?'':'<button type="button" class="vh" data-k="'+k+'" aria-expanded="'+(k===0)+'"><span class="sw" style="background:'+PAL[k]+'"></span><span>'+esc(v.n)+'</span><span class="r">'+Math.round(i.share*100)+'% &middot; '+fmtRate(i.c.v)+' &middot; '+i.c.n+'</span></button>')+
         '<div class="vl2" data-k="'+k+'"'+(k===0?'':' hidden')+'>'+(!single&&i.c.n<3?'<div class="d" style="margin-bottom:6px">Low confidence: only '+i.c.n+' listing'+(i.c.n>1?'s':'')+' (hollow point).</div>':'')+(v.approx?'<div class="d" style="margin-bottom:6px">Village position is approximate.</div>':'')+ls.map(card).join('')+agBlock(i.c.i)+'</div>';
-      var line=L.polyline([ll,[v.lat,v.lon]],{color:PAL[k],weight:1+4*i.share,opacity:.8,interactive:false});selLayer.addLayer(line);
-      outline(i.c.i,PAL[k]);});
+      if(single){outline(i.c.i,PAL[k])}else{selLayer.addLayer(L.polyline([ll,[v.lat,v.lon]],{color:PAL[k],weight:1+4*i.share,opacity:.8,interactive:false}));selLayer.addLayer(L.circleMarker([v.lat,v.lon],{radius:7,color:PAL[k],weight:2,fillOpacity:0,interactive:false}))}});
     if(!single)selLayer.addLayer(L.circleMarker(ll,{radius:5,color:'#fff',weight:2,fillColor:'#000',fillOpacity:.6,interactive:false}));
   }
   document.getElementById('sE').innerHTML=eb;document.getElementById('sT').innerHTML=title;document.getElementById('sM').innerHTML=sub;document.getElementById('sb').innerHTML=body;document.body.classList.add('open');
@@ -284,6 +285,11 @@ function outline(vi,col){var k=polyOf(vi),v=D.villages[vi];
   var ll=D.polys[k].map(function(c){return [c[1],c[0]]});
   selLayer.addLayer(L.polygon(ll,{color:col,weight:9,opacity:.22,fill:false,interactive:false,noClip:true}));
   selLayer.addLayer(L.polygon(ll,{color:col,weight:2.2,opacity:1,dashArray:'7 5',lineCap:'round',fillColor:col,fillOpacity:.06,interactive:false,noClip:true}));}
+var PB=null;
+function villageAtCp(cp){if(!D)return null;var ll=map.containerPointToLatLng(cp),x=ll.lng,y=ll.lat;
+  if(!PB){PB=D.polys.map(function(pl){var a=1e9,b=-1e9,c=1e9,d=-1e9;pl.forEach(function(q){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1]});return [a,b,c,d]})}
+  var k=-1;for(var j=0;j<PB.length;j++){var B=PB[j];if(x<B[0]||x>B[1]||y<B[2]||y>B[3])continue;if(pip(x,y,D.polys[j])){k=j;break}}
+  if(k<0)return null;for(var n=0;n<cur.length;n++){if(polyOf(cur[n].i)===k)return cur[n]}return null}
 function closeSide(){document.body.classList.remove('open');selLayer.clearLayers();sel=null;map.invalidateSize()}
 var raf=0;function schedule(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;drawHeat()})}
 function refresh(){compute();updateUI();buildDots();drawHeat();if(sel&&D)openAt(sel.cp)}
@@ -329,8 +335,9 @@ Promise.resolve(window.__DATA__).then(function(data){
   document.getElementById('x').onclick=closeSide;
   var hov=document.getElementById('hov'),hraf=0,hp=null;
   map.on('mousemove',function(e){hp=e.containerPoint;if(hraf)return;hraf=requestAnimationFrame(function(){hraf=0;if(!hp)return;var inf=influenceAt(hp.x,hp.y);
-    if(!inf.items.length||inf.cover<0.12){hov.style.display='none';return}
-    hov.innerHTML='&asymp; '+fmtRate(estAt(inf))+' <span>per sq m</span>';hov.style.display='block';hov.style.left=(hp.x+16)+'px';hov.style.top=(hp.y+14)+'px'})});
+    var vi=villageAtCp(hp);
+    if(!vi&&(!inf.items.length||inf.cover<0.12)){hov.style.display='none';return}
+    hov.innerHTML=vi?esc(D.villages[vi.i].n)+' &middot; '+fmtRate(vi.v)+' <span>per sq m</span>':'&asymp; '+fmtRate(estAt(inf))+' <span>per sq m</span>';hov.style.display='block';hov.style.left=(hp.x+16)+'px';hov.style.top=(hp.y+14)+'px'})});
   map.on('mouseout movestart',function(){hp=null;hov.style.display='none'});
   document.getElementById('sb').addEventListener('click',function(e){
     var h=e.target.closest('.vh');if(h){var k=h.getAttribute('data-k'),box=document.querySelector('.vl2[data-k="'+k+'"]'),open=box.hidden;box.hidden=!open;h.setAttribute('aria-expanded',open);return}
