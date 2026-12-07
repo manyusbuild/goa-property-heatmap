@@ -105,13 +105,6 @@ body.open .top{right:400px}body.open .leaflet-top.leaflet-right{margin-right:386
     <div id="bhkWrap" hidden><div class="chips" id="bhk" role="group" aria-label="Bedrooms"></div></div>
   </div>
   <div>
-    <div class="lbl">Listings</div>
-    <div class="seg sm" id="perSeg" role="group" aria-label="Time period">
-      <button type="button" data-p="0" aria-pressed="true">All time</button>
-      <button type="button" data-p="1" aria-pressed="false">Last 90 days</button>
-    </div>
-  </div>
-  <div>
     <div class="lbl">Layers</div>
     <div class="layers">
       <label class="chk" for="tiles"><input type="checkbox" id="tiles" checked><span>Street map <span class="hint" id="tileHint"></span></span></label>
@@ -345,7 +338,7 @@ Promise.resolve(window.__DATA__).then(function(data){
   Promise.resolve(window.__DET__).then(function(x){DET=x}).catch(function(){});
   seg('typeSeg','data-t',function(v){S.t=+v;setupBhk();refresh()});
   document.getElementById('tiles').onchange=function(e){S.tiles=e.target.checked;if(S.tiles)tileLayer.addTo(map);else map.removeLayer(tileLayer);applyTheme();drawHeat()};
-  seg('perSeg','data-p',function(v){S.recent=v==='1';refresh()});
+
   document.getElementById('dots').onchange=function(e){S.dots=e.target.checked;buildDots()};
   document.getElementById('theme').onclick=function(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();buildDots();drawHeat()};
 }).catch(function(e){document.getElementById('stat').textContent='Could not load map data.'});
