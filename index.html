@@ -267,7 +267,7 @@ function setupBhk(){
     b.onclick=function(){S.bhk=o[0];Array.prototype.forEach.call(box.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');refresh()};box.appendChild(b)});
   wrap.hidden=false;
 }
-function tileUrl(){return S.osm?'https://tile.openstreetmap.org/{z}/{x}/{y}.png':'https://{s}.basemaps.cartocdn.com/'+(S.theme==='dark'?'dark':'light')+'_nolabels/{z}/{x}/{y}{r}.png'}
+function tileUrl(){return S.osm?'https://tile.openstreetmap.org/{z}/{x}/{y}.png':'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_'+(S.theme==='dark'?'Dark':'Light')+'_Gray_Base/MapServer/tile/{z}/{y}/{x}'}
 function applyTheme(){
   if(tileLayer)tileLayer.setUrl(tileUrl());
   document.documentElement.setAttribute('data-theme',S.theme);document.documentElement.classList.toggle('osm',!!S.osm);
@@ -284,7 +284,7 @@ Promise.resolve(window.__DATA__).then(function(data){
   map=L.map('map',{zoomControl:false,zoomSnap:.25,minZoom:8,maxZoom:17,zoomAnimation:false,markerZoomAnimation:false,attributionControl:true,preferCanvas:true});
   map.attributionControl.setPrefix(false);
   var hp=map.createPane('heat');hp.style.zIndex=450;hp.style.pointerEvents='none';hp.appendChild(canvas);
-  tileLayer=L.tileLayer(tileUrl(),{maxZoom:19,subdomains:'abcd',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});
+  tileLayer=L.tileLayer(tileUrl(),{maxZoom:19,maxNativeZoom:16,attribution:'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
   var okTiles=0,badTiles=0;
   tileLayer.on('tileload',function(){okTiles++;if(!S.hasTiles){S.hasTiles=true;applyTheme();drawHeat();document.getElementById('tileHint').textContent=''}});
   tileLayer.on('tileerror',function(){badTiles++;if(badTiles>=3&&!okTiles){if(!S.osm){S.osm=true;badTiles=0;applyTheme();return}document.getElementById('tileHint').textContent='(blocked in this viewer)'}});
