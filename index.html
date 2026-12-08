@@ -19,7 +19,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 #map{position:absolute;inset:0;background:var(--bg)}
 #heat{position:absolute;left:0;top:0;pointer-events:none}
 .leaflet-tile-pane{transition:filter .2s}
-:root.osm[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.7)}
+:root.osm .leaflet-tile-pane{filter:grayscale(1) contrast(.95)}
+:root.osm[data-theme="dark"] .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.82) contrast(.9)}
 .leaflet-control-attribution{background:var(--panel)!important;color:var(--ink2)!important;font-size:10.5px}.leaflet-control-attribution a{color:var(--ink2)!important}
 .leaflet-container{background:var(--bg);font-family:var(--body)}
 </style>
