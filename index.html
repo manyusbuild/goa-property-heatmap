@@ -357,7 +357,7 @@ Promise.resolve(window.__DATA__).then(function(data){
   tileLayer.on('tileload',function(){okTiles++;if(!S.hasTiles){S.hasTiles=true;applyTheme();drawHeat();document.getElementById('tileHint').textContent=''}});
   tileLayer.on('tileerror',function(){badTiles++;if(badTiles>=3&&!okTiles){if(!S.osm){S.osm=true;badTiles=0;applyTheme();return}document.getElementById('tileHint').textContent='(blocked in this viewer)'}});
   tileLayer.addTo(map);
-  map.fitBounds([[15.08,73.7],[15.8,74.1]],{paddingTopLeft:[320,10],paddingBottomRight:[10,10]});
+  map.fitBounds([[15.44,73.71],[15.69,74.03]],{paddingTopLeft:[240,10],paddingBottomRight:[10,10]});
   L.control.zoom({position:'topright'}).addTo(map);
   var rend=L.canvas({padding:.3});
   polyLayer=L.layerGroup().addTo(map);
