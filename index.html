@@ -19,8 +19,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 #map{position:absolute;inset:0;background:var(--bg)}
 #heat{position:absolute;left:0;top:0;pointer-events:none}
 .leaflet-tile-pane{transition:filter .2s}
-:root.osm .leaflet-tile-pane{filter:grayscale(1) contrast(.95)}
-:root.osm[data-theme="dark"] .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.82) contrast(.9)}
+:root.osm .leaflet-tile-pane{filter:grayscale(1) contrast(.55) brightness(1.08)}
+:root.osm[data-theme="dark"] .leaflet-tile-pane{filter:grayscale(1) invert(1) contrast(.5) brightness(.55)}
 .leaflet-control-attribution{background:var(--panel)!important;color:var(--ink2)!important;font-size:10.5px}.leaflet-control-attribution a{color:var(--ink2)!important}
 .leaflet-container{background:var(--bg);font-family:var(--body)}
 </style>
@@ -230,7 +230,7 @@ function drawHeat(){
   var P=cur.map(function(c){var v=D.villages[c.i],p=map.latLngToContainerPoint([v.lat,v.lon]);return {x:p.x,y:p.y,lv:Math.log(c.v),c:conf(c.n)}});
   var W=Math.ceil(size.x/step)+1,H=Math.ceil(size.y/step)+1;
   var off=document.createElement('canvas');off.width=W;off.height=H;var oc=off.getContext('2d'),img=oc.createImageData(W,H),d=img.data;
-  var dark=S.theme==='dark', lnlo=Math.log(S.lo), span=Math.log(S.hi)-lnlo, k0=S.hasTiles&&S.tiles?.78:1;
+  var dark=S.theme==='dark', lnlo=Math.log(S.lo), span=Math.log(S.hi)-lnlo, k0=1;
   var Tm=new Float32Array(W*H), Am=new Float32Array(W*H);
   for(var gy=0;gy<H;gy++){var y=gy*step;for(var gx=0;gx<W;gx++){var x=gx*step,sw=0,sv=0,prod=1;
     for(var k=0;k<P.length;k++){var dx=x-P[k].x,dy=y-P[k].y,q=dx*dx+dy*dy;if(q>far2)continue;
@@ -241,7 +241,7 @@ function drawHeat(){
   blur(Tm,W,H,rb);blur(Am,W,H,rb);
   for(var i1=0;i1<W*H;i1++){var a0=Am[i1];if(a0<0.03)continue;
     var t=Tm[i1]/a0,c=ramp(t),tt=Math.max(0,Math.min(1,t));
-    var a=Math.min(1,a0)*(dark?(.5+.45*tt):(.55+.4*tt))*k0,o=i1*4;
+    var a=Math.min(1,a0)*(dark?(.72+.28*tt):(.68+.3*tt))*k0,o=i1*4;
     d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.round(a*255);}
   oc.putImageData(img,0,0);
   var lay=document.createElement('canvas');lay.width=canvas.width;lay.height=canvas.height;var lc=lay.getContext('2d');lc.setTransform(dpr,0,0,dpr,0,0);
