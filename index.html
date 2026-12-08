@@ -177,7 +177,7 @@ function fmtV(v){return fmt(v)+' <span class="u">'+unit()+'</span>'}
 var PLOTIDS=null;
 function inT(r){if(S.t!==3)return r[1]===S.t;if(r[1]===2){if(!PLOTIDS){PLOTIDS={};D.rows.forEach(function(q){if(q[1]===0)PLOTIDS[q[6]]=1})}if(PLOTIDS[r[6]])return false}return true}
 function metricOf(r){ if(r[3]==null) return null; return S.t===3?r[3]/TM[r[1]]:r[3]; }
-function bhkOK(r){ if(S.t===0||S.t===3||S.bhk==null) return true; var b=r[2]; if(b==null) return false;
+function bhkOK(r){ if(S.t===3||S.bhk==null) return true; if(S.t===0) return r[7]!=null&&(S.bhk===1?r[7]<1000:r[7]>=1000); var b=r[2]; if(b==null) return false;
   if(S.t===1) return S.bhk===3?b>=3:b===S.bhk; return S.bhk===5?b>=5:(S.bhk===3?(b===2||b===3):b===S.bhk);}
 var cutoff=null;
 function isAg(r){return r[1]===0&&/orchard|paddy/i.test(r[10]||'')}
@@ -342,8 +342,8 @@ function refresh(){compute();updateUI();buildDots();drawHeat();if(sel&&D)openAt(
 function setupBhk(){
   var wrap=document.getElementById('bhkWrap'),box=document.getElementById('bhk');
   box.innerHTML='';S.bhk=null;
-  if(S.t===0||S.t===3){wrap.hidden=true;return}
-  var opts=S.t===1?[[null,'Any'],[1,'1 BHK'],[2,'2 BHK'],[3,'3+ BHK']]:[[null,'Any'],[3,'2-3 BHK'],[4,'4 BHK'],[5,'5+ BHK']];
+  if(S.t===3){wrap.hidden=true;return}
+  var opts=S.t===0?[[null,'Any'],[1,'Under 1,000 m²'],[2,'Over 1,000 m²']]:S.t===1?[[null,'Any'],[1,'1 BHK'],[2,'2 BHK'],[3,'3+ BHK']]:[[null,'Any'],[3,'2-3 BHK'],[4,'4 BHK'],[5,'5+ BHK']];
   opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('aria-pressed',o[0]===null?'true':'false');
     b.onclick=function(){S.bhk=o[0];Array.prototype.forEach.call(box.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');refresh()};box.appendChild(b)});
   wrap.hidden=false;
