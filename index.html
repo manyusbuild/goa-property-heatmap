@@ -18,6 +18,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;overflow:hidden}
 #map{position:absolute;inset:0;background:var(--bg)}
 #heat{position:absolute;left:0;top:0;pointer-events:none}
+:root[data-theme="dark"] #heat{mix-blend-mode:screen}
 .leaflet-tile-pane{transition:filter .2s}
 :root.osm .leaflet-tile-pane{filter:grayscale(1) contrast(.55) brightness(1.08)}
 :root.osm[data-theme="dark"] .leaflet-tile-pane{filter:grayscale(1) invert(1) contrast(.5) brightness(.55)}
@@ -241,7 +242,7 @@ function drawHeat(){
   blur(Tm,W,H,rb);blur(Am,W,H,rb);
   for(var i1=0;i1<W*H;i1++){var a0=Am[i1];if(a0<0.03)continue;
     var t=Tm[i1]/a0,c=ramp(t),tt=Math.max(0,Math.min(1,t));
-    var a=Math.min(1,a0)*(dark?(.72+.28*tt):(.68+.3*tt))*k0,o=i1*4;
+    var a=Math.min(1,a0)*(dark?(.62+.3*tt):(.5+.35*tt))*k0,o=i1*4;
     d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=Math.round(a*255);}
   oc.putImageData(img,0,0);
   var lay=document.createElement('canvas');lay.width=canvas.width;lay.height=canvas.height;var lc=lay.getContext('2d');lc.setTransform(dpr,0,0,dpr,0,0);
